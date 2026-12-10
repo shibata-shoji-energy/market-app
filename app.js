@@ -254,11 +254,9 @@ function setupView(err) {
 
 /* ---------- 画面を描く ---------- */
 const app = document.getElementById('app');
-/* iPhoneでホーム画面から開いたとき、画面の高さが上の時計の帯の分だけ短く伝えられ、下に余白が出る。
-   その場合は画面そのものの高さに合わせる */
+/* 画面の高さに合わせる（iPhoneのホーム画面から開いたときは、上の時計の帯の下から使う） */
 function fitH() {
   let h = window.innerHeight;
-  if (window.navigator.standalone) { const sh = (Math.abs(window.orientation || 0) === 90) ? screen.width : screen.height; if (sh > h) h = sh; }
   app.style.height = h + 'px';
 }
 fitH(); window.addEventListener('resize', fitH); window.addEventListener('orientationchange', () => setTimeout(fitH, 300));
