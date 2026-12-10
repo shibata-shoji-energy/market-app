@@ -5,6 +5,7 @@
 const REPO = 'shibata-shoji-energy/market-data', BR = 'main';
 const MKS = [['p1', '一次調整力'], ['p3', '三次調整力②'], ['jepx', '卸電力']];
 const W = ['日', '月', '火', '水', '木', '金', '土'];
+const AN = a => a === '東京' ? '関東' : a;   /* エリアの表示名（データの名前は東京のまま） */
 const S = { tab: 'm', mk: 'p1', area: '東北', gran: 'day', day: null, mon: null, hour: 18, mday: null,
   plant: null, pview: 'cal', pmon: null, pday: null, sheet: null, refOn: true, q: '', busy: '' };
 let IDX = null, PLANT = null, CALOK = false;
@@ -134,10 +135,10 @@ function renderMarket(D) {
   return '<header class="hd"><div class="hdrow"><h1>市場実績</h1><div class="hdr">データ ' + md(r.last) + ' まで' + gearBtn() + '</div></div>'
     + '<div class="mtabs">' + MKS.map(([k, n]) => '<button class="mtab' + (k === mk ? ' on' : '') + '" data-a="mk" data-v="' + k + '">' + n + '</button>').join('') + '</div></header>'
     + '<main class="body"><div class="pad">'
-    + '<div class="areas">' + IDX.areas.map(a => '<button class="pill' + (a === area ? ' on' : '') + '" data-a="area" data-v="' + a + '">' + a + '</button>').join('') + '</div>'
+    + '<div class="areas">' + IDX.areas.map(a => '<button class="pill' + (a === area ? ' on' : '') + '" data-a="area" data-v="' + a + '">' + AN(a) + '</button>').join('') + '</div>'
     + '<div class="row"><div class="seg" style="width:140px;flex-shrink:0"><button class="' + (!mon ? 'on' : '') + '" data-a="gran" data-v="day">日別</button><button class="' + (mon ? 'on' : '') + '" data-a="gran" data-v="mon">月別</button></div>'
     + '<div class="nav"><button data-a="per" data-v="-1" aria-label="前へ"' + (canPrev ? '' : ' disabled') + '>' + IC.l + '</button><b>' + period + '</b><button data-a="per" data-v="1" aria-label="次へ"' + (canNext ? '' : ' disabled') + '>' + IC.r + '</button></div></div>'
-    + '<div class="card sum"><div class="lbl">' + esc(area) + '　' + MKS.find(x => x[0] === mk)[1] + '　' + avgLabel + '（' + unit + '）</div>'
+    + '<div class="card sum"><div class="lbl">' + esc(AN(area)) + '　' + MKS.find(x => x[0] === mk)[1] + '　' + avgLabel + '（' + unit + '）</div>'
     + '<div class="big"><b>' + f(rec.px, 2) + '</b><span class="' + (dv == null ? '' : dv >= 0 ? 'pos' : 'neg') + '" style="font-size:13px">' + (mon ? '前月から ' : '前日から ') + (dv == null ? '—' : (dv >= 0 ? '+' : '−') + f(Math.abs(dv), 2)) + '</span></div></div>'
     + '<div class="tiles"><div class="card tile"><div class="lbl">' + (mk === 'p3' ? '最高（上限なし）' : '最高') + '</div><b>' + f(rec.hi, 2) + '<small>' + tu + '</small></b></div>'
     + '<div class="card tile"><div class="lbl">最低</div><b>' + f(rec.lo, 2) + '<small>' + tu + '</small></b></div>'
@@ -145,7 +146,7 @@ function renderMarket(D) {
     + '<div class="card chart"><div class="lbl" style="display:flex;justify-content:space-between"><span>' + (mon ? '日ごとの平均単価' : '時間ごとの単価') + '</span><span>棒を押すと数字が出ます</span></div>'
     + '<div class="chsel"><b>' + sel1 + '</b><span>' + sel2 + '</span></div>'
     + '<div class="bars' + cls + '">' + bars + '</div><div class="ticks">' + ticks + '</div></div>'
-    + '<h2 class="sec">' + (mon ? mlong(S.mon) : (+S.day.slice(5, 7)) + '月' + (+S.day.slice(8)) + '日') + 'の主な指標（' + esc(area) + '）</h2>'
+    + '<h2 class="sec">' + (mon ? mlong(S.mon) : (+S.day.slice(5, 7)) + '月' + (+S.day.slice(8)) + '日') + 'の主な指標（' + esc(AN(area)) + '）</h2>'
     + '<div class="tw"><table class="t"><colgroup><col style="width:58%"><col style="width:42%"></colgroup><tr><th>指標</th><th>値</th></tr>'
     + rows.map(x => '<tr><td>' + x[0] + '</td><td class="n ' + (x[2] || '') + '">' + x[1] + '</td></tr>').join('') + '</table></div>'
     + '<div class="note">' + tnote + '</div>'
@@ -168,7 +169,7 @@ function renderPlant() {
   const ym = has ? S.pmon : lastAll.slice(0, 7);
   const hd = '<header class="hd"><div class="hdrow"><h1>稼働案件実績</h1><div class="hdr">' + (has ? md(ds[ds.length - 1]) + (uptoLab(c, ds[ds.length - 1]) ? ' ' + uptoLab(c, ds[ds.length - 1]) : ' まで') : '') + gearBtn() + '</div></div>'
     + '<button class="psel" data-a="psheet" aria-label="案件を選ぶ"><span style="display:flex;flex-direction:column;gap:1px"><b>' + (has ? esc(c.name) : '案件を選んでください') + '</b><span>'
-    + (has ? 'エリア：' + esc(c.area) + '　/　AG：' + esc(c.ag || '—') : '押すと案件の一覧が出ます') + '</span></span><span style="color:#1f4e79;display:flex">' + IC.dn + '</span></button></header>';
+    + (has ? 'エリア：' + esc(AN(c.area)) + '　/　AG：' + esc(c.ag || '—') : '押すと案件の一覧が出ます') + '</span></span><span style="color:#1f4e79;display:flex">' + IC.dn + '</span></button></header>';
   let body = '';
   if (has) body += '<div class="seg"><button class="' + (S.pview === 'cal' ? 'on' : '') + '" data-a="pview" data-v="cal">カレンダー</button><button class="' + (S.pview === 'day' ? 'on' : '') + '" data-a="pview" data-v="day">日別</button></div>';
   const head = has && c.est ? '収支（ΔkWのみ・円）' : '収支（円）';
@@ -219,7 +220,7 @@ function plantSheet() {
   const mon = p => { const c = PLANT.cases.find(x => x.name === p.name), ym = p.last ? p.last.slice(0, 7) : ''; return c ? Object.keys(c.dayAmt).filter(d => d.slice(0, 7) === ym).reduce((t, d) => t + (net(c.dayAmt[d]) || 0), 0) : null; };
   return '<div class="scrim" data-a="close"><div class="sheetx" data-stop="1"><div class="top"><h2>案件を選ぶ</h2><button class="close" data-a="close">閉じる</button></div>'
     + '<label class="field">案件名で探す<input id="pq" type="search" placeholder="例：鶴岡" value="' + esc(S.q) + '"></label>'
-    + '<div class="plist">' + L.map(p => '<button class="pitem' + (p.name === S.plant ? ' on' : '') + '" data-a="pick" data-v="' + esc(p.name) + '"><span style="display:flex;flex-direction:column"><b>' + esc(p.name) + '</b><span>エリア：' + esc(p.area) + '　/　AG：' + esc(p.ag || '—') + '</span></span>'
+    + '<div class="plist">' + L.map(p => '<button class="pitem' + (p.name === S.plant ? ' on' : '') + '" data-a="pick" data-v="' + esc(p.name) + '"><span style="display:flex;flex-direction:column"><b>' + esc(p.name) + '</b><span>エリア：' + esc(AN(p.area)) + '　/　AG：' + esc(p.ag || '—') + '</span></span>'
       + '<span style="display:flex;flex-direction:column;text-align:right"><span style="font-size:12px;color:#5a6675">' + (p.last ? (+p.last.slice(5, 7)) + '月' : '') + '</span><span style="font-size:15px;font-weight:500">' + yen(mon(p)) + '円</span></span></button>').join('')
     + (L.length ? '' : '<div class="note">見つかりません</div>') + '</div><div class="note">案件が増えると、この一覧に並びます</div></div></div>';
 }
@@ -269,6 +270,7 @@ async function draw() {
     if (my !== drawing) return;
     const st = app.querySelector('.body'), top = st ? st.scrollTop : 0;
     app.innerHTML = html;
+    if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
     const nb = app.querySelector('.body'); if (nb && keepScroll) nb.scrollTop = top; keepScroll = false;
     if (S.sheet === 'share') drawPreview();
     const pq = document.getElementById('pq'); if (pq && pqFocus) { pq.focus(); pq.setSelectionRange(pq.value.length, pq.value.length); }
@@ -348,6 +350,7 @@ app.addEventListener('click', async ev => {
   }
   draw();
 });
+window.addEventListener('focusout', () => setTimeout(() => window.scrollTo(0, 0), 50));
 app.addEventListener('input', ev => { if (ev.target.id === 'pq') { S.q = ev.target.value; pqFocus = true; draw().then(() => { pqFocus = false; }); } });
 window.addEventListener('resize', () => { if (S.sheet === 'share') drawPreview(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
