@@ -278,6 +278,7 @@ async function draw() {
     app.innerHTML = html;
     if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
     const nb = app.querySelector('.body'); if (nb && keepScroll) nb.scrollTop = top; keepScroll = false;
+    if (swipeDir && nb) { const pd = nb.querySelector('.pad'); if (pd) pd.classList.add(swipeDir === 'l' ? 'inl' : 'inr'); swipeDir = ''; }
     if (S.sheet === 'share') drawPreview();
     const pq = document.getElementById('pq'); if (pq && pqFocus) { pq.focus(); pq.setSelectionRange(pq.value.length, pq.value.length); }
   } catch (e) {
@@ -359,5 +360,54 @@ app.addEventListener('click', async ev => {
 window.addEventListener('focusout', () => setTimeout(() => window.scrollTo(0, 0), 50));
 app.addEventListener('input', ev => { if (ev.target.id === 'pq') { S.q = ev.target.value; pqFocus = true; draw().then(() => { pqFocus = false; }); } });
 window.addEventListener('resize', () => { if (S.sheet === 'share') drawPreview(); });
+/* ---------- 指の操作（2026-12-11）----------
+   ・どの画面でも、いちばん上を表示しているときに下へ引っ張って離すと、最新のデータを読み直す
+   ・稼働案件の日別：左へ払うと次の日、右へ払うと前の日 */
+const PULL = 70;
+let T = null, ptrEl = null, refreshing = false;
+function ptrShow(dy, txt) {
+  const bd = app.querySelector('.body'); if (!bd) return;
+  if (!ptrEl || !ptrEl.isConnected) { ptrEl = document.createElement('div'); ptrEl.className = 'ptr'; bd.parentNode.insertBefore(ptrEl, bd); }
+  ptrEl.style.height = Math.max(0, dy) + 'px'; ptrEl.textContent = txt || '';
+}
+function ptrHide() { if (ptrEl) { ptrEl.remove(); ptrEl = null; } }
+async function pullRefresh() {
+  refreshing = true; ptrShow(44, '最新のデータを確かめています…');
+  const before = IDX ? IDX.updated : '';
+  for (const k in MEM) delete MEM[k];
+  try { await loadIndex(); PLANT = null; } catch (e) { IDX = null; PLANT = null; }
+  await draw();
+  const now = IDX ? IDX.updated : '';
+  ptrShow(44, now ? (now !== before ? '更新しました（' + now + '）' : '最新です（' + now + '）') : '');
+  setTimeout(() => { ptrHide(); refreshing = false; }, 1200);
+}
+app.addEventListener('touchstart', ev => {
+  if (refreshing || S.sheet || S.busy || ev.touches.length !== 1) { T = null; return; }
+  const bd = ev.target.closest('.body'), t = ev.touches[0];
+  T = { x: t.clientX, y: t.clientY, t: Date.now(), top: !!bd && bd.scrollTop <= 0, dir: null, dy: 0,
+    swipe: !!bd && S.tab === 'p' && S.pview === 'day' && !!pcase() };
+}, { passive: true });
+app.addEventListener('touchmove', ev => {
+  if (!T) return;
+  const t = ev.touches[0], dx = t.clientX - T.x, dy = t.clientY - T.y;
+  if (!T.dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) T.dir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+  if (T.dir === 'v' && T.top && dy > 0) {
+    ev.preventDefault(); T.dy = dy;
+    const h = Math.min(dy * 0.5, 90);
+    ptrShow(h, h >= PULL * 0.5 + 10 ? '離すと最新のデータを読み直します' : '下に引っ張ると更新');
+  } else if (T.dir === 'v' && T.dy) { T.dy = 0; ptrHide(); }
+}, { passive: false });
+app.addEventListener('touchend', ev => {
+  if (!T) return;
+  const t = ev.changedTouches[0], dx = t.clientX - T.x, dy = t.clientY - T.y, s = T; T = null;
+  if (s.dir === 'v' && s.top && s.dy) { if (Math.min(s.dy * 0.5, 90) >= PULL * 0.5 + 10) pullRefresh(); else ptrHide(); return; }
+  if (s.dir === 'h' && s.swipe && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2 && Date.now() - s.t < 800) {
+    const ds = pdays(pcase()), i = ds.indexOf(S.pday) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < ds.length) { S.pday = ds[i]; S.pmon = S.pday.slice(0, 7); keepScroll = true; swipeDir = dx < 0 ? 'l' : 'r'; draw(); }
+  }
+}, { passive: true });
+app.addEventListener('touchcancel', () => { if (T && T.dy && !refreshing) ptrHide(); T = null; });
+let swipeDir = '';
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 draw();

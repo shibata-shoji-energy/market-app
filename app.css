@@ -12,7 +12,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .mtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mtab{height:44px;border-radius:6px;border:0;background:#2d6193;color:#fff;font-size:13px}
 .mtab.on{background:#fff;color:#1f4e79;font-weight:700}
-.body{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.body{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .pad{padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px}
 .areas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .pill{height:44px;border-radius:22px;border:1px solid #c5ccd6;background:#fff;color:#1a2330;font-size:14px;padding:0}
@@ -108,3 +108,9 @@ h2.sec{margin:0;font-size:14px;font-weight:700}
 /* PDFを作るときの置き場（画面の外） */
 #pdfstage{position:fixed;left:-20000px;top:0;width:1062px;background:#fff}
 #pdfstage .sheet{width:1062px}
+
+/* 引っ張って更新・日付を払ってめくる（2026-12-11） */
+.ptr{flex-shrink:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;font-size:12px;color:#1f4e79;background:#eef3f8;line-height:32px;white-space:nowrap}
+.inl{animation:inl .22s ease-out}.inr{animation:inr .22s ease-out}
+@keyframes inl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes inr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}

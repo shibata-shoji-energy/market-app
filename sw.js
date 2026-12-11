@@ -1,6 +1,6 @@
 /* 画面のファイルを控えておき、電波が無いときも開けるようにする（データの控えは app.js 側） */
-const C='mx-app-v5';
-const FILES=['./','index.html','app.css?v=3','app.js?v=4','manifest.webmanifest?v=2','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png?v=2','favicon-32.png',
+const C='mx-app-v6';
+const FILES=['./','index.html','app.css?v=4','app.js?v=5','manifest.webmanifest?v=2','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png?v=2','favicon-32.png',
  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mx-app-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim();});
