@@ -114,3 +114,9 @@ h2.sec{margin:0;font-size:14px;font-weight:700}
 .inl{animation:inl .22s ease-out}.inr{animation:inr .22s ease-out}
 @keyframes inl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes inr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+/* PDFにするとき（html2canvas）は、表の「線を1本にまとめる」指定が効かず、隣り合うマスの線が2本重なって太く見えた（2026-12-16 ご指摘）。
+   PDF用の紙だけ、各マスの右と下にだけ線を引く形にして、どこも同じ細さにする（外周の太線はそのまま） */
+#pdfstage .sheet table{border-collapse:separate!important;border-spacing:0!important}
+#pdfstage .sheet table th,#pdfstage .sheet table td{border:0!important;border-right:1px solid #000!important;border-bottom:1px solid #000!important}
+#pdfstage .sheet table .e-r{border-right:0!important}
+#pdfstage .sheet table .e-b{border-bottom:0!important}

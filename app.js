@@ -303,7 +303,7 @@ async function makePdf() {
   let st = document.getElementById('pdfstage'); if (!st) { st = document.createElement('div'); st.id = 'pdfstage'; document.body.appendChild(st); }
   st.innerHTML = ''; const refOff = c.est ? !S.refOn : false; const sh = mxCalSheet(c, S.pday, refOff); st.appendChild(sh);
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const cv = await html2canvas(sh, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false });
+  const cv = await html2canvas(sh, { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false });
   const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   let w = 281, h = w * cv.height / cv.width; if (h > 194) { h = 194; w = h * cv.width / cv.height; }
   pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 8, 8, w, h);
