@@ -5,7 +5,7 @@
 const REPO = 'shibata-shoji-energy/market-data', BR = 'main';
 const MKS = [['p1', '一次調整力'], ['p3', '三次調整力②'], ['jepx', '卸電力']];
 const W = ['日', '月', '火', '水', '木', '金', '土'];
-const AN = a => a === '東京' ? '関東' : a;   /* エリアの表示名（データの名前は東京のまま） */
+const AN = a => a;   /* エリアの表示名：データの名前（東京）のまま表示する（2026-12-18 ご指示で「関東」をやめた） */
 const S = { tab: 'm', mk: 'p1', area: '東北', gran: 'day', day: null, mon: null, hour: 18, mday: null,
   plant: null, pview: 'cal', pmon: null, pday: null, sheet: null, refOn: true, q: '', busy: '' };
 let IDX = null, PLANT = null, CALOK = false;
